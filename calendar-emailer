@@ -1,0 +1,41 @@
+function sendAppointmentReminders() {
+  const calendar = CalendarApp
+    .getCalendarsByName("Appointment Book")[0];
+  
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  
+  const startOfDay = new Date(tomorrow);
+  startOfDay.setHours(0, 0, 0, 0);
+  
+  const endOfDay = new Date(tomorrow);
+  endOfDay.setHours(23, 59, 59, 999);
+  
+  const events = calendar.getEvents(startOfDay, endOfDay);
+  
+  events.forEach(event => {
+    const description = event.getDescription();
+    const emailMatch = description.match(
+      /[\w.-]+@[\w.-]+\.\w+/
+    );
+    
+    if (emailMatch) {
+      const clientEmail = emailMatch[0];
+      const clientName = event.getTitle();
+      const time = event.getStartTime()
+        .toLocaleTimeString("en-AU", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      
+      MailApp.sendEmail({
+        to: clientEmail,
+        subject: "Reminder: your appointment tomorrow",
+        body: `Hi ${clientName},\n\nJust a reminder that ` +
+          `you have an appointment tomorrow at ${time}.\n\n` +
+          `If you need to reschedule, please call us on ` +
+          `[YOUR PHONE NUMBER].\n\nSee you tomorrow.`
+      });
+    }
+  });
+}
